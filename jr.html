@@ -1,452 +1,159 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>❤️ Our Monthsary</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>❤️ Our Monthsary</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:#050505;color:#fff;overflow:hidden}
+body.open{overflow:auto}
 
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-    <!-- Hello -->
-    <style>
-        /* ────────── Reset & Base ────────── */
-        *, *::before, *::after {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+/* ambient background (same as yours, now follows the scroll) */
+.ambient-bg{position:fixed;inset:-10%;z-index:-1;pointer-events:none;filter:blur(60px) brightness(.35);transition:opacity .6s}
+.ambient-bg img,.ambient-bg video{width:100%;height:100%;object-fit:cover}
+.ambient-bg.swap{opacity:0}
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #050505; 
-            color: #ffffff;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            overflow: hidden; 
-        }
+/* start overlay */
+#startOverlay{position:fixed;inset:0;background:#0f0f0f;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;transition:opacity .8s}
+#startOverlay h1,.grad{font-family:'Playfair Display',serif;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#startOverlay h1{font-size:clamp(2.5rem,6vw,4rem);margin-bottom:20px}
+#startOverlay p{font-size:1.2rem;color:#aaa;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{opacity:1}0%,100%{opacity:.4}}
 
-        /* ────────── AMBIENT DYNAMIC BACKGROUND ────────── */
-        .ambient-bg {
-            position: fixed;
-            top: -10%; left: -10%;
-            width: 120%; height: 120%;
-            z-index: -1; 
-            pointer-events: none; 
-            filter: blur(60px) brightness(0.35); 
-            transition: all 0.5s ease;
-        }
+/* funnel bar: narrows as you scroll */
+.funnel{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 10px;pointer-events:none}
+.funnel i{display:block;height:8px;width:94%;min-width:24px;border-radius:4px 4px 20px 20px;background:linear-gradient(135deg,#f093fb,#f5576c);transition:width .15s linear}
 
-        .ambient-bg img, .ambient-bg video {
-            width: 100%; height: 100%;
-            object-fit: cover; 
-        }
+/* each memory = one screen */
+.mem{min-height:100svh;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;max-width:900px;margin:0 auto;padding:70px 20px 60px;opacity:.25;transform:scale(.97);transition:opacity .6s,transform .6s}
+.mem.active{opacity:1;transform:none}
+.header{text-align:center}
+.header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:700;line-height:1.2}
+.header .date{font-size:clamp(.9rem,1.5vw,1.2rem);color:#ddd;letter-spacing:2px;margin-top:4px;font-weight:300}
+.media-wrapper{width:100%;background:rgba(0,0,0,.4);border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center;max-height:62vh;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.media-wrapper img,.media-wrapper video{width:100%;max-height:62vh;object-fit:contain;display:block}
+.media-wrapper video::-webkit-media-controls,.media-wrapper video::-webkit-media-controls-enclosure{display:none!important}
 
-        .container {
-            max-width: 900px;
-            width: 100%;
-            max-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 24px;
-        }
+/* ending */
+.end{text-align:center;gap:18px}
+.end h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,3.4rem)}
+.end p{color:#ddd}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btns button{font:600 1rem 'Inter',sans-serif;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:14px 32px;background:rgba(42,42,42,.8);backdrop-filter:blur(4px);cursor:pointer}
+#yes{background:linear-gradient(135deg,#f093fb,#f5576c);border:none}
+button:focus-visible{outline:3px solid #f5576c;outline-offset:3px}
 
-        /* ────────── START OVERLAY ────────── */
-        #startOverlay {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100vw; height: 100vh;
-            background: #0f0f0f;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: opacity 0.8s ease;
-        }
-
-        #startOverlay h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(2.5rem, 6vw, 4rem);
-            margin-bottom: 20px;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        #startOverlay p {
-            font-size: 1.2rem;
-            color: #aaa;
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 0.4; }
-            50% { opacity: 1; }
-            100% { opacity: 0.4; }
-        }
-
-        /* ────────── Smooth Page Animations ────────── */
-        .animate-fade {
-            animation: smoothFade 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-        }
-
-        @keyframes smoothFade {
-            0% { 
-                opacity: 0; 
-                transform: translateY(15px) scale(0.98); 
-            }
-            100% { 
-                opacity: 1; 
-                transform: translateY(0) scale(1); 
-            }
-        }
-
-        /* ────────── Header ────────── */
-        .header { text-align: center; width: 100%; padding: 0 10px; }
-        .header h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(2rem, 5vw, 3.2rem);
-            font-weight: 700;
-            margin: 0;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            line-height: 1.2;
-        }
-        .header .date {
-            font-size: clamp(0.9rem, 1.5vw, 1.2rem);
-            color: #ddd; 
-            letter-spacing: 2px;
-            margin-top: 4px;
-            font-weight: 300;
-        }
-
-        /* ────────── Media Wrapper ────────── */
-        .media-wrapper {
-            width: 100%; flex: 1 1 auto; 
-            background: rgba(0, 0, 0, 0.4); 
-            border-radius: 20px;
-            overflow: hidden; display: flex; align-items: center; justify-content: center;
-            min-height: 300px; max-height: 65vh; 
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-        }
-        .media-wrapper img, .media-wrapper video {
-            width: 100%; height: 100%; object-fit: contain; max-height: 65vh; display: block;
-        }
-        .media-wrapper video::-webkit-media-controls, 
-        .media-wrapper video::-webkit-media-controls-enclosure { display: none !important; }
-
-        #bgAudio { display: none; }
-
-        /* ────────── Footer ────────── */
-        .footer {
-            width: 100%; display: flex; justify-content: space-between;
-            align-items: center; padding: 4px 4px 0; flex-wrap: wrap; gap: 12px;
-        }
-        .footer .pagination-text { color: #ccc; font-size: clamp(0.85rem, 1.2vw, 1rem); }
-        .footer .pagination-text strong { color: #fff; font-weight: 600; }
-        .footer .pagination-buttons { display: flex; align-items: center; gap: 8px; }
-        .footer .pagination-buttons button {
-            background: rgba(42, 42, 42, 0.8); border: none; color: #fff; width: 44px; height: 44px;
-            border-radius: 50%; font-size: 1.2rem; cursor: pointer; transition: all 0.2s ease;
-            display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.2);
-            backdrop-filter: blur(4px);
-        }
-        .footer .pagination-buttons button:hover:not(:disabled) {
-            background: rgba(60, 60, 60, 0.9); border-color: #f5576c; transform: scale(1.05);
-        }
-        .footer .pagination-buttons button:disabled { opacity: 0.25; cursor: not-allowed; transform: none; }
-        .footer .pagination-buttons .page-indicators { display: flex; gap: 6px; padding: 0 8px; }
-        .footer .pagination-buttons .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); transition: all 0.3s ease; }
-        .footer .pagination-buttons .dot.active { background: #f5576c; width: 24px; border-radius: 12px; }
-
-        /* Responsive */
-        @media (max-width: 640px) {
-            body { padding: 12px; }
-            .container { gap: 16px; }
-            .media-wrapper { min-height: 200px; border-radius: 14px; }
-            .footer { flex-direction: column; align-items: center; gap: 8px; }
-            .footer .pagination-buttons button { width: 38px; height: 38px; font-size: 1rem; }
-        }
-    </style>
+/* counter pill */
+.pill{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:50%;transform:translateX(-50%);z-index:20;padding:8px 16px;border-radius:999px;background:rgba(42,42,42,.8);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(4px);font-size:.85rem;color:#ccc;opacity:0;transition:opacity .5s}
+body.open .pill{opacity:1}
+.pill strong{color:#fff}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mem{transition:none}}
+</style>
 </head>
 <body>
+<div id="ambientBackground" class="ambient-bg"></div>
+<div id="startOverlay"><h1>For You ❤️</h1><p>Tap anywhere to open</p></div>
+<div class="funnel" aria-hidden="true"><i id="bar"></i></div>
+<main id="story"></main>
+<div class="pill" id="pill">Memory <strong id="cur">1</strong> of <strong id="tot">0</strong></div>
+<audio id="bgAudio" preload="auto"></audio>
 
-    <div id="ambientBackground" class="ambient-bg"></div>
+<script>
+// ━━━ YOUR MEDIA (same format as before; paths unchanged) ━━━
+const USER_MEDIA = [
+  { type:'video', src:'media/1/lv_7617285484187897104_20260618140100.mp4', song:'song/1/Bahala na  kenaniah  Mastermind.mp3', startTime:27, title:'Happy 1st Monthsary!', date:'June 19, 2026' },
+  { type:'video', src:'media/2/WhatsApp Video 2026-07-18 at 1.17.16 PM.mp4', song:'', startTime:27, title:'Happy 2nd Monthsary!', date:'July 19, 2026' },
+  { type:'video', src:'media/3/3.mp4', song:'', startTime:27, title:'Happy 3rd Monthsary!', date:'August 19, 2026' },
+  { type:'image', src:'media/4/4.jpeg', song:'song/4/4.mp3', startTime:1, title:'Happy 4th Monthsary!', date:'September 19, 2026' },
+  { type:'video', src:'media/5/5.mp4', song:'', startTime:1, title:'Happy 5th Monthsary!', date:'October 19, 2026' },
+  { type:'image', src:'media/6/6.jpeg', song:'', startTime:1, title:'Happy 6th Monthsary!', date:'November 19, 2026' }
+];
+const FINAL_TITLE = 'One more month?';
+const FINAL_YES   = 'Happy monthsary, my love. Here\u2019s to many more. ❤️';
 
-    <div id="startOverlay">
-        <h1>For You ❤️</h1>
-        <p>Tap anywhere to open</p>
-    </div>
+// newest first, so scrolling down goes back in time
+const list = [...USER_MEDIA].sort((a,b)=>new Date(b.date)-new Date(a.date));
+const n = list.length;
+const $ = id => document.getElementById(id);
+const story=$('story'), ambient=$('ambientBackground'), audio=$('bgAudio'), bar=$('bar');
+let started=false, active=-1, currentSong='';
 
-    <div class="container" style="display: none;" id="mainContainer">
-        <header class="header" id="headerContainer">
-            <h1 id="mainTitle"></h1>
-            <p class="date" id="mainDate"></p>
-        </header>
+// build the sections
+list.forEach((m,i)=>{
+  const s=document.createElement('section');
+  s.className='mem'; s.dataset.i=i;
+  const media = m.type==='video'
+    ? `<video src="${m.src}" preload="metadata" loop playsinline></video>`
+    : `<img src="${m.src}" loading="lazy" alt="${m.title}" />`;
+  s.innerHTML=`<header class="header"><h1 class="grad">${m.title}</h1><p class="date">${m.date}</p></header><div class="media-wrapper">${media}</div>`;
+  story.prepend(s); // newest ends up at the bottom, older ones stack above it
+});
+const end=document.createElement('section');
+end.className='mem end'; end.dataset.i=n;
+end.innerHTML=`<h1 class="grad">${FINAL_TITLE}</h1><div class="btns"><button id="yes">Yes, always</button><button id="no">No</button></div><p id="reply" hidden>${FINAL_YES}</p>`;
+story.prepend(end); // the finale waits at the very top
+$('tot').textContent=n;
 
-        <div class="media-wrapper" id="mediaWrapper">
-            <div class="empty-state" id="emptyState" style="display: none;">
-                <span class="big-icon">📸</span>
-                <h2>Add your memories</h2>
-            </div>
-            <div id="mediaContent" style="display:none; width:100%; height:100%;"></div>
-        </div>
+// playback for the section in view
+function setActive(i){
+  if(i===active) return; active=i;
+  document.querySelectorAll('.mem').forEach(el=>el.classList.toggle('active',+el.dataset.i===i));
+  document.querySelectorAll('.mem video').forEach(v=>v.pause());
+  if(i>=n){ audio.pause(); currentSong=''; return; }
+  $('cur').textContent=i+1;
+  const m=list[i];
+  // ambient glow follows the memory
+  ambient.classList.add('swap');
+  setTimeout(()=>{
+    ambient.innerHTML = m.type==='video'
+      ? `<video src="${m.src}" autoplay muted loop playsinline></video>` : `<img src="${m.src}" alt="" />`;
+    ambient.classList.remove('swap');
+  },300);
+  const v=story.querySelector(`[data-i="${i}"] video`);
+  if(v && started){ v.muted=!!m.song; v.play().catch(()=>{}); } // song memories: video muted so the song is heard
+  if(m.song){
+    if(currentSong!==m.song){
+      currentSong=m.song; audio.src=m.song;
+      audio.onloadedmetadata=()=>{ audio.currentTime=m.startTime||0; if(started) audio.play().catch(()=>{}); };
+    } else if(started) audio.play().catch(()=>{});
+  } else { audio.pause(); currentSong=''; }
+}
 
-        <audio id="bgAudio" preload="auto">
-            <source src="" type="audio/mpeg">
-        </audio>
+// which memory is on screen?
+const io=new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting) setActive(+e.target.dataset.i); });
+},{threshold:.6});
+document.querySelectorAll('.mem').forEach(el=>io.observe(el));
 
-        <footer class="footer">
-            <span class="pagination-text" id="paginationText">
-                Viewing <strong id="currentIndexDisplay">0</strong> of <strong id="totalCountDisplay">0</strong>
-            </span>
-            <div class="pagination-buttons">
-                <button id="prevBtn" disabled aria-label="Previous">‹</button>
-                <div class="page-indicators" id="dotContainer"></div>
-                <button id="nextBtn" disabled aria-label="Next">›</button>
-            </div>
-        </footer>
-    </div>
+// funnel bar narrows with scroll
+function onScroll(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const p=max>0?Math.min(1,Math.max(0,1-scrollY/max)):0; // 0 at the bottom (start), 1 at the top
+  bar.style.width=(94-p*68)+'%';
+}
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
 
-    <script>
-        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        //  📁  YOUR MEDIA
-        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        const USER_MEDIA = [
-            {
-                type: 'video',
-                src: 'media/1/lv_7617285484187897104_20260618140100.mp4',
-                song: 'song/1/Bahala na  kenaniah  Mastermind.mp3',
-                startTime: 27,
-                title: 'Happy 1st Monthsary!',
-                date: 'June 19, 2026'
-            },
-            {
-                type: 'video',
-                src: 'media/2/WhatsApp Video 2026-07-18 at 1.17.16 PM.mp4',
-                song: '',
-                startTime: 27,
-                title: 'Happy 2nd Monthsary!',
-                date: 'July 19, 2026'
-            },
-            {
-                type: 'video',
-                src: 'media/3/3.mp4',
-                song: '',
-                startTime: 27,
-                title: 'Happy 3rd Monthsary!',
-                date: 'August 19, 2026'
-            },
-            {
-                type: 'image',
-                src: 'media/4/4.jpeg',
-                song: 'song/4/4.mp3',
-                startTime: 1,
-                title: 'Happy 4th Monthsary!',
-                date: 'September 19, 2026'
-            },
-            {
-                type: 'video',
-                src: 'media/5/5.mp4',
-                song: '',
-                startTime: 1,
-                title: 'Happy 5th Monthsary!',
-                date: 'October 19, 2026'
-            },
-                        {
-                type: 'image',
-                src: 'media/6/6.jpeg',
-                song: '',
-                startTime: 1,
-                title: 'Happy 5th Monthsary!',
-                date: 'November 19, 2026'
-            },
-        ];
+// tap to open (unlocks sound)
+$('startOverlay').addEventListener('click',()=>{
+  started=true; document.body.classList.add('open');
+  $('startOverlay').style.opacity='0';
+  window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}); // start on the latest memory
+  active=-1; setActive(0); onScroll();
+  setTimeout(()=>$('startOverlay').style.display='none',800);
+});
+// tap a video to resume if the browser blocked it
+story.addEventListener('click',e=>{ const v=e.target.closest('video'); if(v&&v.paused) v.play().catch(()=>{}); });
 
-        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        //  🚀  APP LOGIC
-        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-        const mediaList = [...USER_MEDIA].sort((a, b) => new Date(b.date) - new Date(a.date));
-        
-        let currentIndex = 0;
-        const totalItems = mediaList.length;
-        let hasStarted = false; 
-        let currentSong = ''; 
-        let currentVideoElement = null;
-
-        // DOM refs
-        const mediaContent = document.getElementById('mediaContent');
-        const emptyState = document.getElementById('emptyState');
-        const mainTitle = document.getElementById('mainTitle');
-        const mainDate = document.getElementById('mainDate');
-        const currentIndexDisplay = document.getElementById('currentIndexDisplay');
-        const totalCountDisplay = document.getElementById('totalCountDisplay');
-        const dotContainer = document.getElementById('dotContainer');
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const bgAudio = document.getElementById('bgAudio');
-        const startOverlay = document.getElementById('startOverlay');
-        const mainContainer = document.getElementById('mainContainer');
-        const ambientBackground = document.getElementById('ambientBackground');
-        const headerContainer = document.getElementById('headerContainer');
-
-        // ── Function to play video ──
-        function playCurrentVideo() {
-            if (currentVideoElement) {
-                // Since user has already interacted, we can play with sound
-                currentVideoElement.muted = false;
-                const playPromise = currentVideoElement.play();
-                if (playPromise !== undefined) {
-                    playPromise.catch(error => {
-                        console.log("Video play error:", error);
-                    });
-                }
-            }
-        }
-
-        // ── Unlock Audio and Video on First Click ──
-        startOverlay.addEventListener('click', () => {
-            hasStarted = true;
-            startOverlay.style.opacity = '0';
-            
-            // Play audio
-            if (bgAudio.src) {
-                bgAudio.muted = false;
-                bgAudio.play().catch(e => console.log("Audio error:", e));
-            }
-            
-            // Play the current video with sound
-            playCurrentVideo();
-
-            setTimeout(() => {
-                startOverlay.style.display = 'none';
-                mainContainer.style.display = 'flex';
-                document.body.style.overflow = 'auto'; 
-            }, 800);
-        });
-
-        // ── Render Function ──
-        function renderMedia(index) {
-            if (totalItems === 0) {
-                emptyState.style.display = 'block';
-                return;
-            }
-
-            const item = mediaList[index];
-            if (!item) return;
-
-            mediaContent.classList.remove('animate-fade');
-            headerContainer.classList.remove('animate-fade');
-            ambientBackground.classList.remove('animate-fade');
-
-            void mediaContent.offsetWidth; 
-
-            mainTitle.textContent = item.title || '';
-            mainDate.textContent = item.date || '';
-            mediaContent.style.display = 'block';
-
-            if (item.type === 'video') {
-                // Remove muted attribute since user has already interacted
-                mediaContent.innerHTML = `<video src="${item.src}" autoplay loop playsinline></video>`;
-                ambientBackground.innerHTML = `<video src="${item.src}" autoplay muted loop playsinline></video>`;
-                
-                // Store reference to the video element
-                currentVideoElement = mediaContent.querySelector('video');
-                
-                // If user has already interacted, ensure video plays with sound
-                if (hasStarted && currentVideoElement) {
-                    currentVideoElement.muted = false;
-                    // Small delay to ensure the video element is ready
-                    setTimeout(() => {
-                        currentVideoElement.play().catch(e => console.log("Video play error:", e));
-                    }, 100);
-                }
-            } else {
-                mediaContent.innerHTML = `<img src="${item.src}" loading="lazy" />`;
-                ambientBackground.innerHTML = `<img src="${item.src}" />`;
-                currentVideoElement = null;
-            }
-
-            mediaContent.classList.add('animate-fade');
-            headerContainer.classList.add('animate-fade');
-            ambientBackground.classList.add('animate-fade');
-
-            // ── AUDIO START TIME LOGIC ──
-            if (item.song) {
-                if (currentSong !== item.song) {
-                    bgAudio.src = item.song;
-                    currentSong = item.song;
-                    
-                    bgAudio.currentTime = item.startTime || 0; 
-                    
-                    if (hasStarted) {
-                        bgAudio.muted = false; 
-                        bgAudio.play().catch(e => console.log("Audio play error:", e));
-                    }
-                }
-            } else {
-                bgAudio.pause();
-                currentSong = ''; 
-            }
-
-            currentIndexDisplay.textContent = index + 1;
-            totalCountDisplay.textContent = totalItems;
-
-            dotContainer.innerHTML = '';
-            for (let i = 0; i < totalItems; i++) {
-                const dot = document.createElement('span');
-                dot.className = `dot ${i === index ? 'active' : ''}`;
-                dotContainer.appendChild(dot);
-            }
-
-            prevBtn.disabled = index === 0;
-            nextBtn.disabled = index === totalItems - 1;
-        }
-
-        // ── Navigation ──
-        function goTo(index) {
-            if (index >= 0 && index < totalItems) {
-                currentIndex = index;
-                renderMedia(currentIndex);
-            }
-        }
-
-        prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
-        nextBtn.addEventListener('click', () => {
-            goTo(currentIndex + 1);
-            // Play the new video after navigation
-            setTimeout(playCurrentVideo, 200);
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') goTo(currentIndex - 1);
-            if (e.key === 'ArrowRight') {
-                goTo(currentIndex + 1);
-                setTimeout(playCurrentVideo, 200);
-            }
-        });
-
-        // ── Click on media wrapper to play video if paused ──
-        document.getElementById('mediaWrapper').addEventListener('click', () => {
-            if (currentVideoElement) {
-                if (currentVideoElement.paused) {
-                    currentVideoElement.play().catch(e => console.log("Play error:", e));
-                }
-                // Ensure it's unmuted
-                currentVideoElement.muted = false;
-            }
-        });
-
-        renderMedia(0); 
-
-    </script>
+// final buttons
+$('yes').onclick=()=>{ $('reply').hidden=false; };
+const no=$('no');
+function dodge(e){ e.preventDefault(); no.style.position='fixed';
+  no.style.left=Math.random()*(innerWidth-90)+'px'; no.style.top=(innerHeight*.3+Math.random()*innerHeight*.5)+'px'; }
+['mouseenter','click'].forEach(t=>no.addEventListener(t,dodge));
+no.addEventListener('touchstart',dodge,{passive:false});
+</script>
 </body>
 </html>
