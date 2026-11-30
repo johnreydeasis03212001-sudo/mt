@@ -1,159 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>❤️ Our Monthsary</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html{scroll-snap-type:y proximity;scroll-behavior:smooth}
-body{font-family:'Inter',sans-serif;background:#050505;color:#fff;overflow:hidden}
-body.open{overflow:auto}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>❤️ Our Monthsary</title>
 
-/* ambient background (same as yours, now follows the scroll) */
-.ambient-bg{position:fixed;inset:-10%;z-index:-1;pointer-events:none;filter:blur(60px) brightness(.35);transition:opacity .6s}
-.ambient-bg img,.ambient-bg video{width:100%;height:100%;object-fit:cover}
-.ambient-bg.swap{opacity:0}
-
-/* start overlay */
-#startOverlay{position:fixed;inset:0;background:#0f0f0f;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;transition:opacity .8s}
-#startOverlay h1,.grad{font-family:'Playfair Display',serif;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-#startOverlay h1{font-size:clamp(2.5rem,6vw,4rem);margin-bottom:20px}
-#startOverlay p{font-size:1.2rem;color:#aaa;animation:pulse 1.5s infinite}
-@keyframes pulse{50%{opacity:1}0%,100%{opacity:.4}}
-
-/* funnel bar: narrows as you scroll */
-.funnel{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 10px;pointer-events:none}
-.funnel i{display:block;height:8px;width:94%;min-width:24px;border-radius:4px 4px 20px 20px;background:linear-gradient(135deg,#f093fb,#f5576c);transition:width .15s linear}
-
-/* each memory = one screen */
-.mem{min-height:100svh;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;max-width:900px;margin:0 auto;padding:70px 20px 60px;opacity:.25;transform:scale(.97);transition:opacity .6s,transform .6s}
-.mem.active{opacity:1;transform:none}
-.header{text-align:center}
-.header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:700;line-height:1.2}
-.header .date{font-size:clamp(.9rem,1.5vw,1.2rem);color:#ddd;letter-spacing:2px;margin-top:4px;font-weight:300}
-.media-wrapper{width:100%;background:rgba(0,0,0,.4);border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center;max-height:62vh;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.media-wrapper img,.media-wrapper video{width:100%;max-height:62vh;object-fit:contain;display:block}
-.media-wrapper video::-webkit-media-controls,.media-wrapper video::-webkit-media-controls-enclosure{display:none!important}
-
-/* ending */
-.end{text-align:center;gap:18px}
-.end h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,3.4rem)}
-.end p{color:#ddd}
-.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btns button{font:600 1rem 'Inter',sans-serif;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:14px 32px;background:rgba(42,42,42,.8);backdrop-filter:blur(4px);cursor:pointer}
-#yes{background:linear-gradient(135deg,#f093fb,#f5576c);border:none}
-button:focus-visible{outline:3px solid #f5576c;outline-offset:3px}
-
-/* counter pill */
-.pill{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:50%;transform:translateX(-50%);z-index:20;padding:8px 16px;border-radius:999px;background:rgba(42,42,42,.8);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(4px);font-size:.85rem;color:#ccc;opacity:0;transition:opacity .5s}
-body.open .pill{opacity:1}
-.pill strong{color:#fff}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mem{transition:none}}
-</style>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-<div id="ambientBackground" class="ambient-bg"></div>
-<div id="startOverlay"><h1>For You ❤️</h1><p>Tap anywhere to open</p></div>
-<div class="funnel" aria-hidden="true"><i id="bar"></i></div>
-<main id="story"></main>
-<div class="pill" id="pill">Memory <strong id="cur">1</strong> of <strong id="tot">0</strong></div>
-<audio id="bgAudio" preload="auto"></audio>
 
-<script>
-// ━━━ YOUR MEDIA (same format as before; paths unchanged) ━━━
-const USER_MEDIA = [
-  { type:'video', src:'media/1/lv_7617285484187897104_20260618140100.mp4', song:'song/1/Bahala na  kenaniah  Mastermind.mp3', startTime:27, title:'Happy 1st Monthsary!', date:'June 19, 2026' },
-  { type:'video', src:'media/2/WhatsApp Video 2026-07-18 at 1.17.16 PM.mp4', song:'', startTime:27, title:'Happy 2nd Monthsary!', date:'July 19, 2026' },
-  { type:'video', src:'media/3/3.mp4', song:'', startTime:27, title:'Happy 3rd Monthsary!', date:'August 19, 2026' },
-  { type:'image', src:'media/4/4.jpeg', song:'song/4/4.mp3', startTime:1, title:'Happy 4th Monthsary!', date:'September 19, 2026' },
-  { type:'video', src:'media/5/5.mp4', song:'', startTime:1, title:'Happy 5th Monthsary!', date:'October 19, 2026' },
-  { type:'image', src:'media/6/6.jpeg', song:'', startTime:1, title:'Happy 6th Monthsary!', date:'November 19, 2026' }
-];
-const FINAL_TITLE = 'One more month?';
-const FINAL_YES   = 'Happy monthsary, my love. Here\u2019s to many more. ❤️';
+  <!-- Blurred glow behind everything; filled by app.js -->
+  <div id="ambientBackground" class="ambient-bg"></div>
 
-// newest first, so scrolling down goes back in time
-const list = [...USER_MEDIA].sort((a,b)=>new Date(b.date)-new Date(a.date));
-const n = list.length;
-const $ = id => document.getElementById(id);
-const story=$('story'), ambient=$('ambientBackground'), audio=$('bgAudio'), bar=$('bar');
-let started=false, active=-1, currentSong='';
+  <!-- Tap-to-open screen (also unlocks sound) -->
+  <div id="startOverlay">
+    <h1>For You ❤️</h1>
+    <p>Tap anywhere to open</p>
+  </div>
 
-// build the sections
-list.forEach((m,i)=>{
-  const s=document.createElement('section');
-  s.className='mem'; s.dataset.i=i;
-  const media = m.type==='video'
-    ? `<video src="${m.src}" preload="metadata" loop playsinline></video>`
-    : `<img src="${m.src}" loading="lazy" alt="${m.title}" />`;
-  s.innerHTML=`<header class="header"><h1 class="grad">${m.title}</h1><p class="date">${m.date}</p></header><div class="media-wrapper">${media}</div>`;
-  story.appendChild(s); // newest first, older memories below
-});
-const end=document.createElement('section');
-end.className='mem end'; end.dataset.i=n;
-end.innerHTML=`<h1 class="grad">${FINAL_TITLE}</h1><div class="btns"><button id="yes">Yes, always</button><button id="no">No</button></div><p id="reply" hidden>${FINAL_YES}</p>`;
-story.appendChild(end); // the finale waits at the very bottom
-$('tot').textContent=n;
+  <!-- Funnel bar: narrows as you scroll -->
+  <div class="funnel" aria-hidden="true"><i id="funnelBar"></i></div>
 
-// playback for the section in view
-function setActive(i){
-  if(i===active) return; active=i;
-  document.querySelectorAll('.mem').forEach(el=>el.classList.toggle('active',+el.dataset.i===i));
-  document.querySelectorAll('.mem video').forEach(v=>v.pause());
-  if(i>=n){ audio.pause(); currentSong=''; return; }
-  $('cur').textContent=i+1;
-  const m=list[i];
-  // ambient glow follows the memory
-  ambient.classList.add('swap');
-  setTimeout(()=>{
-    ambient.innerHTML = m.type==='video'
-      ? `<video src="${m.src}" autoplay muted loop playsinline></video>` : `<img src="${m.src}" alt="" />`;
-    ambient.classList.remove('swap');
-  },300);
-  const v=story.querySelector(`[data-i="${i}"] video`);
-  if(v && started){ v.muted=!!m.song; v.play().catch(()=>{}); } // song memories: video muted so the song is heard
-  if(m.song){
-    if(currentSong!==m.song){
-      currentSong=m.song; audio.src=m.song;
-      audio.onloadedmetadata=()=>{ audio.currentTime=m.startTime||0; if(started) audio.play().catch(()=>{}); };
-    } else if(started) audio.play().catch(()=>{});
-  } else { audio.pause(); currentSong=''; }
-}
+  <!-- Memories and the final question are built here by app.js -->
+  <main id="story"></main>
 
-// which memory is on screen?
-const io=new IntersectionObserver(es=>{
-  es.forEach(e=>{ if(e.isIntersecting) setActive(+e.target.dataset.i); });
-},{threshold:.6});
-document.querySelectorAll('.mem').forEach(el=>io.observe(el));
+  <!-- Counter pill -->
+  <div class="pill" id="counter">
+    Memory <strong id="counterCurrent">1</strong> of <strong id="counterTotal">0</strong>
+  </div>
 
-// funnel bar narrows with scroll
-function onScroll(){
-  const max=document.documentElement.scrollHeight-innerHeight;
-  const p=max>0?Math.min(1,Math.max(0,scrollY/max)):0; // 0 at the top (start), 1 at the bottom
-  bar.style.width=(94-p*68)+'%';
-}
-addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  <audio id="bgAudio" preload="auto"></audio>
 
-// tap to open (unlocks sound)
-$('startOverlay').addEventListener('click',()=>{
-  started=true; document.body.classList.add('open');
-  $('startOverlay').style.opacity='0';
-  window.scrollTo({top:0,behavior:'instant'}); // start on the latest memory
-  active=-1; setActive(0); onScroll();
-  setTimeout(()=>$('startOverlay').style.display='none',800);
-});
-// tap a video to resume if the browser blocked it
-story.addEventListener('click',e=>{ const v=e.target.closest('video'); if(v&&v.paused) v.play().catch(()=>{}); });
-
-// final buttons
-$('yes').onclick=()=>{ $('reply').hidden=false; };
-const no=$('no');
-function dodge(e){ e.preventDefault(); no.style.position='fixed';
-  no.style.left=Math.random()*(innerWidth-90)+'px'; no.style.top=(innerHeight*.3+Math.random()*innerHeight*.5)+'px'; }
-['mouseenter','click'].forEach(t=>no.addEventListener(t,dodge));
-no.addEventListener('touchstart',dodge,{passive:false});
-</script>
+  <!-- config.js = your content, app.js = the logic. Keep this order. -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

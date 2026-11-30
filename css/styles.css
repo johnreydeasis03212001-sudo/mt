@@ -1,0 +1,210 @@
+/* ==========================================================
+   Our Monthsary: styles
+   1. Tokens  2. Base  3. Background  4. Start overlay
+   5. Funnel bar  6. Memories  7. Finale  8. Counter  9. Motion
+   ========================================================== */
+
+/* 1. Tokens ------------------------------------------------ */
+:root {
+  --bg: #050505;
+  --text: #ffffff;
+  --text-soft: #dddddd;
+  --text-muted: #cccccc;
+
+  --pink-1: #f093fb;
+  --pink-2: #f5576c;
+  --gradient: linear-gradient(135deg, var(--pink-1) 0%, var(--pink-2) 100%);
+
+  --glass-bg: rgba(42, 42, 42, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --media-bg: rgba(0, 0, 0, 0.4);
+  --media-border: rgba(255, 255, 255, 0.1);
+
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Inter', sans-serif;
+
+  --media-max-height: 62vh;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 2. Base -------------------------------------------------- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;            /* locked until the overlay is tapped */
+}
+body.open { overflow: auto; }
+
+button:focus-visible { outline: 3px solid var(--pink-2); outline-offset: 3px; }
+
+/* Gradient headline text, reused everywhere */
+.grad {
+  font-family: var(--font-display);
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 3. Ambient background ------------------------------------ */
+.ambient-bg {
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(60px) brightness(0.35);
+  transition: opacity 0.6s;
+}
+.ambient-bg.swap { opacity: 0; }
+.ambient-bg img,
+.ambient-bg video { width: 100%; height: 100%; object-fit: cover; }
+
+/* 4. Start overlay ----------------------------------------- */
+#startOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #0f0f0f;
+  cursor: pointer;
+  transition: opacity 0.8s;
+}
+#startOverlay h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  margin-bottom: 20px;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#startOverlay p { font-size: 1.2rem; color: #aaa; animation: pulse 1.5s infinite; }
+
+@keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+/* 5. Funnel bar -------------------------------------------- */
+.funnel {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 8px) 0 10px;
+  pointer-events: none;
+}
+.funnel i {
+  display: block;
+  height: 8px;
+  width: 94%;
+  min-width: 24px;
+  border-radius: 4px 4px 20px 20px;
+  background: var(--gradient);
+  transition: width 0.15s linear;   /* width is set by app.js */
+}
+
+/* 6. Memories (one per screen) ----------------------------- */
+.mem {
+  min-height: 100svh;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 70px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  scroll-snap-align: center;
+  opacity: 0.25;
+  transform: scale(0.97);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.mem.active { opacity: 1; transform: none; }
+
+.header { text-align: center; }
+.header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.header .date {
+  margin-top: 4px;
+  font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: var(--text-soft);
+}
+
+.media-wrapper {
+  width: 100%;
+  max-height: var(--media-max-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--media-bg);
+  border: 1px solid var(--media-border);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.media-wrapper img,
+.media-wrapper video {
+  display: block;
+  width: 100%;
+  max-height: var(--media-max-height);
+  object-fit: contain;
+}
+.media-wrapper video::-webkit-media-controls,
+.media-wrapper video::-webkit-media-controls-enclosure { display: none !important; }
+
+/* 7. Finale ------------------------------------------------ */
+.end { text-align: center; gap: 18px; }
+.end h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
+.end p { color: var(--text-soft); }
+
+.btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btns button {
+  font: 600 1rem var(--font-body);
+  color: var(--text);
+  padding: 14px 32px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+}
+#yesBtn { background: var(--gradient); border: none; }
+
+/* 8. Counter pill ------------------------------------------ */
+.pill {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+body.open .pill { opacity: 1; }
+.pill strong { color: var(--text); }
+
+/* 9. Reduced motion ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .mem { transition: none; }
+}
