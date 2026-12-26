@@ -73,6 +73,14 @@ const CONFIG = {
       startTime: 0,
       title: 'Happy 6th Monthsary!',
       date: 'November 19, 2026'
+    },
+    {
+      type: 'video',
+      src: 'media/7/7.mp4',
+      song: '',
+      startTime: 0,
+      title: 'Happy 7th Monthsary!',
+      date: 'December 19, 2026'
     }
   ]
 };
