@@ -1,71 +1,45 @@
 /* ==========================================================
-   Our Monthsary: styles
-   1. Tokens  2. Base  3. Background  4. Start overlay
-   5. Funnel bar  6. Memories  7. Finale  8. Counter  9. Motion
+   Our Monthsary: keepsake styles
    ========================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap');
 
-/* 1. Tokens ------------------------------------------------ */
 :root {
-  --bg: #050505;
-  --text: #ffffff;
-  --text-soft: #dddddd;
-  --text-muted: #cccccc;
-
-  --pink-1: #f093fb;
-  --pink-2: #f5576c;
-  --gradient: linear-gradient(135deg, var(--pink-1) 0%, var(--pink-2) 100%);
-
-  --glass-bg: rgba(42, 42, 42, 0.8);
-  --glass-border: rgba(255, 255, 255, 0.2);
-  --media-bg: rgba(0, 0, 0, 0.4);
-  --media-border: rgba(255, 255, 255, 0.1);
+  --bg: #2a0f18;
+  --cream: #f7ecdf;
+  --rose: #e8798f;
+  --ink: #3b1a24;
 
   --font-display: 'Playfair Display', serif;
   --font-body: 'Inter', sans-serif;
+  --font-hand: 'Caveat', cursive;
 
-  --media-max-height: 62vh;
+  --media-max-height: 56vh;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* 2. Base -------------------------------------------------- */
+/* Base */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
 html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
-
-body {
-  font-family: var(--font-body);
-  background: var(--bg);
-  color: var(--text);
-  overflow: hidden;            /* locked until the overlay is tapped */
-}
+body { font-family: var(--font-body); background: var(--bg); color: var(--cream); overflow: hidden; }
 body.open { overflow: auto; }
+button:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+.grad { font-family: var(--font-display); color: var(--rose); }
 
-button:focus-visible { outline: 3px solid var(--pink-2); outline-offset: 3px; }
-
-/* Gradient headline text, reused everywhere */
-.grad {
-  font-family: var(--font-display);
-  background: var(--gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* 3. Ambient background ------------------------------------ */
+/* Soft glow behind everything */
 .ambient-bg {
   position: fixed;
   inset: -10%;
   z-index: -1;
   pointer-events: none;
-  filter: blur(60px) brightness(0.35);
+  filter: blur(60px) sepia(0.4);
+  opacity: 0.2;
   transition: opacity 0.6s;
 }
 .ambient-bg.swap { opacity: 0; }
-.ambient-bg img,
-.ambient-bg video { width: 100%; height: 100%; object-fit: cover; }
+.ambient-bg img, .ambient-bg video { width: 100%; height: 100%; object-fit: cover; }
 
-/* 4. Start overlay ----------------------------------------- */
+/* Start screen */
 #startOverlay {
   position: fixed;
   inset: 0;
@@ -74,24 +48,20 @@ button:focus-visible { outline: 3px solid var(--pink-2); outline-offset: 3px; }
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: #0f0f0f;
+  background: var(--bg);
   cursor: pointer;
   transition: opacity 0.8s;
 }
 #startOverlay h1 {
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 6vw, 4rem);
+  color: var(--rose);
   margin-bottom: 20px;
-  background: var(--gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
-#startOverlay p { font-size: 1.2rem; color: #aaa; animation: pulse 1.5s infinite; }
-
+#startOverlay p { font-family: var(--font-hand); font-size: 1.6rem; animation: pulse 1.5s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 
-/* 5. Funnel bar -------------------------------------------- */
+/* Progress bar */
 .funnel {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -101,27 +71,20 @@ button:focus-visible { outline: 3px solid var(--pink-2); outline-offset: 3px; }
   padding: calc(var(--safe-top) + 8px) 0 10px;
   pointer-events: none;
 }
-.funnel i {
-  display: block;
-  height: 8px;
-  width: 94%;
-  min-width: 24px;
-  border-radius: 4px 4px 20px 20px;
-  background: var(--gradient);
-  transition: width 0.15s linear;   /* width is set by app.js */
-}
+.funnel i { display: block; height: 4px; width: 94%; border-radius: 4px; background: var(--rose); transition: width 0.15s linear; }
 
-/* 6. Memories (one per screen) ----------------------------- */
+/* Memories */
 .mem {
   min-height: 100svh;
   max-width: 900px;
   margin: 0 auto;
-  padding: 70px 20px 60px;
+  padding: 50px 20px 70px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 20px;
+  text-align: center;
   scroll-snap-align: center;
   opacity: 0.25;
   transform: scale(0.97);
@@ -129,82 +92,93 @@ button:focus-visible { outline: 3px solid var(--pink-2); outline-offset: 3px; }
 }
 .mem.active { opacity: 1; transform: none; }
 
-.header { text-align: center; }
-.header h1 {
-  font-size: clamp(2rem, 5vw, 3.2rem);
-  font-weight: 700;
-  line-height: 1.2;
-}
-.header .date {
-  margin-top: 4px;
-  font-size: clamp(0.9rem, 1.5vw, 1.2rem);
-  font-weight: 300;
-  letter-spacing: 2px;
-  color: var(--text-soft);
-}
+/* Lets the date move below the photo */
+.header { display: contents; }
+.header h1 { order: 1; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.2; }
 
+/* The printed photo */
 .media-wrapper {
-  width: 100%;
-  max-height: var(--media-max-height);
+  order: 2;
+  width: fit-content;
+  min-width: 220px;
+  padding: 12px 12px 64px;
+  background: var(--cream);
+  border-radius: 3px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   display: flex;
-  align-items: center;
   justify-content: center;
-  overflow: hidden;
-  background: var(--media-bg);
-  border: 1px solid var(--media-border);
-  border-radius: 20px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  rotate: -1.5deg;
 }
 .media-wrapper img,
 .media-wrapper video {
   display: block;
-  width: 100%;
+  max-width: min(calc(100vw - 64px), 800px);
   max-height: var(--media-max-height);
-  object-fit: contain;
 }
 .media-wrapper video::-webkit-media-controls,
 .media-wrapper video::-webkit-media-controls-enclosure { display: none !important; }
 
-/* 7. Finale ------------------------------------------------ */
-.end { text-align: center; gap: 18px; }
-.end h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
-.end p { color: var(--text-soft); }
+/* Handwritten date on the bottom border */
+.header .date {
+  order: 3;
+  position: relative;
+  margin-top: -68px;
+  font: 600 1.7rem var(--font-hand);
+  color: var(--ink);
+  rotate: -1.5deg;
+}
 
+/* Alternate the tilt */
+.mem:nth-of-type(even) .media-wrapper,
+.mem:nth-of-type(even) .date { rotate: 1.5deg; }
+
+/* Finale */
+.end h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
 .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .btns button {
   font: 600 1rem var(--font-body);
-  color: var(--text);
+  color: var(--cream);
   padding: 14px 32px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
+  background: var(--bg);
+  border: 1px solid var(--cream);
   border-radius: 999px;
-  backdrop-filter: blur(4px);
   cursor: pointer;
 }
-#yesBtn { background: var(--gradient); border: none; }
+#yesBtn { background: var(--rose); border-color: var(--rose); color: var(--bg); }
+#reply { font: 600 1.6rem var(--font-hand); }
 
-/* 8. Counter pill ------------------------------------------ */
+/* Counter */
 .pill {
   position: fixed;
   bottom: calc(var(--safe-bottom) + 14px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
-  padding: 8px 16px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  backdrop-filter: blur(4px);
+  white-space: nowrap;
+  font: 600 1.3rem var(--font-hand);
   opacity: 0;
   transition: opacity 0.5s;
 }
 body.open .pill { opacity: 1; }
-.pill strong { color: var(--text); }
 
-/* 9. Reduced motion ---------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .mem { transition: none; }
+  .mem, #startOverlay p { transition: none; animation: none; }
 }
+
+/* Opening photo pile */
+.pile { position: relative; width: 100%; height: 55vh; margin-bottom: 16px; }
+.pile .card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(52vw, 28vh, 230px);
+  padding: 8px 8px 30px;
+  background: var(--cream);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r));
+  animation: drop 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.pile img, .pile video { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+@keyframes drop { from { opacity: 0; transform: translate(-50%, -90vh) rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .pile .card { animation: none; } }

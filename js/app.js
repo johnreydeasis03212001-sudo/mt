@@ -24,8 +24,11 @@
     currentSong: ''     // song file currently loaded
   };
 
-  const FUNNEL_MAX = 94;     // bar width (%) at the top of the page
-  const FUNNEL_SHRINK = 68;  // how many % it narrows by the bottom
+  const FUNNEL_MAX = 94;       // bar width (%) at the top of the page
+  const FUNNEL_SHRINK = 68;    // how many % it narrows by the bottom
+  const PHOTO_TIME = 10000;    // how long a photo stays, in milliseconds
+
+  let nextTimer;               // countdown for photos
 
   const memories = sortMemories(CONFIG.media, CONFIG.order);
   const total = memories.length;
@@ -47,7 +50,7 @@
   function createMedia(memory) {
     if (memory.type === 'video') {
       return createEl('video', {
-        src: memory.src, preload: 'metadata', loop: true, playsInline: true
+        src: memory.src, preload: 'metadata', loop: false, playsInline: true
       });
     }
     return createEl('img', { src: memory.src, alt: memory.title, loading: 'lazy' });
@@ -132,9 +135,23 @@
 
   /* ---------- Scroll behaviour ---------- */
 
+  function goToNext(fromIndex) {
+    if (!state.started || state.active !== fromIndex) return;
+    const next = dom.story.querySelector(`[data-i="${fromIndex + 1}"]`);
+    if (next) next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // Videos move on when they end, photos after PHOTO_TIME
+  function scheduleNext(index) {
+    const video = dom.story.querySelector(`[data-i="${index}"] video`);
+    if (video) video.onended = () => goToNext(index);
+    else nextTimer = setTimeout(() => goToNext(index), PHOTO_TIME);
+  }
+
   function setActive(index) {
     if (index === state.active) return;
     state.active = index;
+    clearTimeout(nextTimer);
 
     dom.story.querySelectorAll('.mem').forEach(el => {
       el.classList.toggle('active', Number(el.dataset.i) === index);
@@ -148,6 +165,7 @@
     setAmbient(memory);
     playVideoFor(index, memory);
     playSongFor(memory);
+    scheduleNext(index);
   }
 
   function watchMemories() {
@@ -166,6 +184,27 @@
     dom.funnelBar.style.width = (FUNNEL_MAX - progress * FUNNEL_SHRINK) + '%';
   }
 
+  // Opening screen: the memories drop into a pile, oldest first
+  function buildPile() {
+    const spots = [[-60,-20,-12], [55,-30,9], [-40,30,7], [50,25,-8], [-15,-35,-4], [25,35,13], [0,0,-3]];
+    const byDate = [...CONFIG.media].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const pile = createEl('div', { className: 'pile', ariaHidden: 'true' });
+
+    byDate.forEach((m, i) => {
+      const media = m.type === 'video'
+        ? createEl('video', { src: m.src + '#t=0.5', muted: true, preload: 'metadata', playsInline: true })
+        : createEl('img', { src: m.src, alt: '' });
+      const card = createEl('div', { className: 'card' }, [media]);
+      const [x, y, r] = spots[i % spots.length];
+      card.style.setProperty('--x', x + 'px');
+      card.style.setProperty('--y', y + 'px');
+      card.style.setProperty('--r', r + 'deg');
+      card.style.animationDelay = i * 0.3 + 's';
+      pile.append(card);
+    });
+    dom.overlay.prepend(pile);
+  }
+
   /* ---------- Start screen ---------- */
 
   function open() {
@@ -178,7 +217,10 @@
     setActive(0);
     updateFunnel();
 
-    setTimeout(() => { dom.overlay.style.display = 'none'; }, 800);
+    setTimeout(() => {
+      dom.overlay.style.display = 'none';
+      dom.overlay.querySelector('.pile')?.remove();
+    }, 800);
   }
 
   // Tapping a video resumes it if the browser blocked autoplay
@@ -212,6 +254,7 @@
 
   function init() {
     renderPage();
+    buildPile();
     watchMemories();
     bindVideoTapResume();
     bindFinale();
